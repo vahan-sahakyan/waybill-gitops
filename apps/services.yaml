@@ -36,6 +36,9 @@ spec:
             valueFiles:
               - ../values/{{.name}}.yaml
               - $gitops/envs/local/{{.name}}.yaml
+            # one small node: together they never need all they may use
+            valuesObject:
+              memoryRequest: 300Mi
         - repoURL: https://github.com/vahan-sahakyan/waybill-gitops.git
           targetRevision: main
           ref: gitops
