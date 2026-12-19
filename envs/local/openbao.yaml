@@ -167,6 +167,20 @@ server:
             }
           }
         }
+        request "notices" {
+          operation = "update"
+          path = "waybill/data/notices"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "notices"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/NOTICES_DB_PASSWORD", require_present = true }
+              SPRING_RABBITMQ_USERNAME = "notices"
+              SPRING_RABBITMQ_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/RABBITMQ_PASSWORD", require_present = true }
+              WAYBILL_FILES_ACCESSKEY = "documents"
+              WAYBILL_FILES_SECRETKEY = { eval_type = "string", eval_source = "file", path = "/openbao/seed/DOCUMENTS_SECRET_KEY", require_present = true }
+            }
+          }
+        }
         request "payments" {
           operation = "update"
           path = "waybill/data/payments"
