@@ -13,7 +13,7 @@ spec:
     namespace: waybill
   source:
     repoURL: https://github.com/vahan-sahakyan/waybill-platform.git
-    targetRevision: 056a45a1980b3b368b62195338e7c74609d65ea7
+    targetRevision: 18e17f423f00c2fa9c25afa3accd2b868b873aba
     path: deploy/observability
   syncPolicy:
     automated:
