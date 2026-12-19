@@ -119,8 +119,19 @@ server:
             data = {
               SPRING_DATASOURCE_USERNAME = "declarations"
               SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/DECLARATIONS_DB_PASSWORD", require_present = true }
-              WAYBILL_USERS_0_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/TRADER_PASSWORD", require_present = true }
-              WAYBILL_USERS_1_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/OFFICER_PASSWORD", require_present = true }
+            }
+          }
+        }
+        request "keycloak" {
+          operation = "update"
+          path = "waybill/data/keycloak"
+          data = {
+            data = {
+              KC_DB_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/KEYCLOAK_DB_PASSWORD", require_present = true }
+              KC_BOOTSTRAP_ADMIN_USERNAME = "admin"
+              KC_BOOTSTRAP_ADMIN_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/KEYCLOAK_ADMIN_PASSWORD", require_present = true }
+              TRADER_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/TRADER_PASSWORD", require_present = true }
+              OFFICER_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/OFFICER_PASSWORD", require_present = true }
             }
           }
         }
