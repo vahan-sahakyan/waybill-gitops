@@ -16,6 +16,7 @@ spec:
           - name: tariff
           - name: risk
           - name: payments
+          - name: gateway
   template:
     metadata:
       name: "{{.name}}"
