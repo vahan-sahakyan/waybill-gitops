@@ -157,6 +157,16 @@ server:
             }
           }
         }
+        request "transit" {
+          operation = "update"
+          path = "waybill/data/transit"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "transit"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/TRANSIT_DB_PASSWORD", require_present = true }
+            }
+          }
+        }
         request "payments" {
           operation = "update"
           path = "waybill/data/payments"

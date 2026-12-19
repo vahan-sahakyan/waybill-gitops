@@ -16,6 +16,7 @@ spec:
           - name: tariff
           - name: risk
           - name: payments
+          - name: transit
           - name: gateway
   template:
     metadata:
