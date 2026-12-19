@@ -1,0 +1,158 @@
+# the secret store. The cluster's setup gives it two secrets: openbao-unseal, the key that opens
+# it on every start, and openbao-seed, the first values
+injector:
+  enabled: false
+
+server:
+  resources:
+    requests: {cpu: 20m, memory: 128Mi}
+    limits: {memory: 128Mi}
+  dataStorage:
+    size: 1Gi
+  volumes:
+    - name: unseal
+      secret: {secretName: openbao-unseal}
+    - name: seed
+      secret: {secretName: openbao-seed, optional: true}
+  volumeMounts:
+    - {name: unseal, mountPath: /openbao/unseal, readOnly: true}
+    - {name: seed, mountPath: /openbao/seed, readOnly: true}
+  standalone:
+    enabled: true
+    config: |
+      ui = false
+
+      listener "tcp" {
+        tls_disable = 1
+        address = "[::]:8200"
+        cluster_address = "[::]:8201"
+      }
+
+      storage "pebbledb" {
+        path = "/openbao/data/pebbledb"
+      }
+
+      seal "static" {
+        current_key_id = "1"
+        current_key = "file:///openbao/unseal/key"
+      }
+
+      # everything below runs once, on empty storage
+      initialize "setup" {
+        request "kv" {
+          operation = "update"
+          path = "sys/mounts/waybill"
+          data = {
+            type = "kv"
+            options = { version = "2" }
+          }
+        }
+        request "kubernetes" {
+          operation = "update"
+          path = "sys/auth/kubernetes"
+          data = {
+            type = "kubernetes"
+          }
+        }
+        request "kubernetes-config" {
+          operation = "update"
+          path = "auth/kubernetes/config"
+          data = {
+            kubernetes_host = "https://kubernetes.default.svc"
+          }
+        }
+        request "read-policy" {
+          operation = "update"
+          path = "sys/policies/acl/external-secrets"
+          data = {
+            policy = "path \"waybill/data/*\" { capabilities = [\"read\"] }"
+          }
+        }
+        request "read-role" {
+          operation = "update"
+          path = "auth/kubernetes/role/external-secrets"
+          data = {
+            bound_service_account_names = ["external-secrets"]
+            bound_service_account_namespaces = ["external-secrets"]
+            token_policies = ["external-secrets"]
+            token_ttl = "1h"
+          }
+        }
+        request "admin-policy" {
+          operation = "update"
+          path = "sys/policies/acl/admin"
+          data = {
+            policy = "path \"*\" { capabilities = [\"create\", \"read\", \"update\", \"patch\", \"delete\", \"list\", \"sudo\"] }"
+          }
+        }
+        request "userpass" {
+          operation = "update"
+          path = "sys/auth/userpass"
+          data = {
+            type = "userpass"
+          }
+        }
+        request "admin" {
+          operation = "update"
+          path = "auth/userpass/users/admin"
+          data = {
+            password = { eval_type = "string", eval_source = "file", path = "/openbao/seed/BAO_ADMIN_PASSWORD", require_present = true }
+            token_policies = ["admin"]
+          }
+        }
+      }
+
+      initialize "values" {
+        request "postgres" {
+          operation = "update"
+          path = "waybill/data/postgres"
+          data = {
+            data = {
+              POSTGRES_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/POSTGRES_PASSWORD", require_present = true }
+            }
+          }
+        }
+        request "declarations" {
+          operation = "update"
+          path = "waybill/data/declarations"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "declarations"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/DECLARATIONS_DB_PASSWORD", require_present = true }
+              WAYBILL_USERS_0_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/TRADER_PASSWORD", require_present = true }
+              WAYBILL_USERS_1_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/OFFICER_PASSWORD", require_present = true }
+            }
+          }
+        }
+        request "tariff" {
+          operation = "update"
+          path = "waybill/data/tariff"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "tariff"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/TARIFF_DB_PASSWORD", require_present = true }
+            }
+          }
+        }
+        request "risk" {
+          operation = "update"
+          path = "waybill/data/risk"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "risk"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/RISK_DB_PASSWORD", require_present = true }
+            }
+          }
+        }
+        request "payments" {
+          operation = "update"
+          path = "waybill/data/payments"
+          data = {
+            data = {
+              SPRING_DATASOURCE_USERNAME = "payments"
+              SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/PAYMENTS_DB_PASSWORD", require_present = true }
+              WAYBILL_BANK_SECRET = { eval_type = "string", eval_source = "file", path = "/openbao/seed/BANK_SECRET", require_present = true }
+            }
+          }
+        }
+      }
