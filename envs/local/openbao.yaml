@@ -119,6 +119,8 @@ server:
             data = {
               SPRING_DATASOURCE_USERNAME = "declarations"
               SPRING_DATASOURCE_PASSWORD = { eval_type = "string", eval_source = "file", path = "/openbao/seed/DECLARATIONS_DB_PASSWORD", require_present = true }
+              WAYBILL_DOCUMENTS_ACCESSKEY = "documents"
+              WAYBILL_DOCUMENTS_SECRETKEY = { eval_type = "string", eval_source = "file", path = "/openbao/seed/DOCUMENTS_SECRET_KEY", require_present = true }
             }
           }
         }
