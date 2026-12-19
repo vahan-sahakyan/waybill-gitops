@@ -5,7 +5,7 @@ What runs of [waybill-platform](https://github.com/vahan-sahakyan/waybill-platfo
 | Path | Contents |
 |---|---|
 | `bootstrap` | applied once by `make cluster-up` in waybill-platform: Argo CD's settings, the root application, throwaway passwords |
-| `apps` | one Argo CD application per component, in order: secret store, secrets, infra, services |
+| `apps` | one Argo CD application per component, in order: secret store, secrets, infra, services and monitoring |
 | `envs/local` | image digests, written by the pipeline, and the secret store's settings |
 | `secrets` | which secrets go from OpenBao into the cluster |
 
