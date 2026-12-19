@@ -1,0 +1,47 @@
+# settings on top of argo cd's own manifest
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: argocd
+data:
+  # how often it looks for a new commit, github cannot call a laptop
+  timeout.reconciliation: 60s
+  timeout.reconciliation.jitter: 10s
+  # argo cd does not judge the health of an application, so without this a sync wave would not
+  # wait for the apps of the one before
+  resource.customizations.health.argoproj.io_Application: |
+    hs = {}
+    hs.status = "Progressing"
+    hs.message = ""
+    if obj.status == nil or obj.status.health == nil then
+      return hs
+    end
+    local op = obj.status.operationState
+    if op == nil or op.phase == "Running" or op.phase == "Terminating" then
+      hs.message = "waiting for a sync to finish"
+      return hs
+    end
+    -- RFC 3339 UTC timestamps compare as strings; same second still counts as stale
+    if obj.status.reconciledAt == nil or op.finishedAt == nil or obj.status.reconciledAt <= op.finishedAt then
+      hs.message = "waiting for health after the sync"
+      return hs
+    end
+    hs.status = obj.status.health.status
+    if obj.status.health.message ~= nil then
+      hs.message = obj.status.health.message
+    end
+    return hs
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: argocd
+data:
+  # a sync that waits for something broken gives up and makes room for the fix
+  controller.sync.timeout.seconds: "900"
