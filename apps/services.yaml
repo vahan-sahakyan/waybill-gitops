@@ -30,7 +30,7 @@ spec:
       sources:
         # the charts of the commit the images were built from, the pipeline moves both
         - repoURL: https://github.com/vahan-sahakyan/waybill-platform.git
-          targetRevision: f8d68f286b042ca4589a27f71530dfa95b4006cb
+          targetRevision: 2f075d2762c80c7461e2cb4f000f31924920b633
           path: deploy/service
           helm:
             valueFiles:
